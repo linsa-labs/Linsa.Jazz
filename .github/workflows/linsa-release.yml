@@ -18,6 +18,7 @@ on:
   push:
     tags:
       - "linsa-sqlite-*"
+      - "linsa-b3-*"
   workflow_dispatch:
     inputs:
       tag:
@@ -142,7 +143,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$TAG" \
-            --notes "Jazz build from the \`linsa-sqlite\` branch of this fork (commit ${GITHUB_SHA}).
+            --notes "Jazz build from the \`linsa-b3\` line of this fork (commit ${GITHUB_SHA}).
 
           Install by URL, for example:
 
