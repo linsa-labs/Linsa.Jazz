@@ -107,6 +107,12 @@ impl Storage {
     pub fn native(conn: rusqlite::Connection) -> Self {
         Self::from_connection(conn)
     }
+
+    /// The store's main database as bytes, for [`crate::db::Db::image`].
+    #[cfg(feature = "sqlite")]
+    pub(crate) fn serialize_main(&self) -> SqlResult<Vec<u8>> {
+        Ok(self.provider.serialize(rusqlite::MAIN_DB)?.to_vec())
+    }
 }
 
 impl<C: SqlConnection> Storage<C> {

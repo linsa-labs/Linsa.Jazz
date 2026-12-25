@@ -872,6 +872,14 @@ pub async fn open_file(
     Db::open_at(db_config, path, options).await
 }
 
+/// Open an in-memory database from bytes [`Db::image`] took of another one
+/// under the same configuration (see [`Self::open_memory`]).
+#[cfg(feature = "sqlite")]
+pub async fn open_memory_image(db_config: DbConfig, image: &[u8]) -> Result<Db, Error> {
+    refuse_encrypted_app(&db_config)?;
+    Db::open_image(db_config, image).await
+}
+
 // ---- progress ------------------------------------------------------------------------
 
 /// Wakers of futures waiting on sync progress: a server answer, a write's

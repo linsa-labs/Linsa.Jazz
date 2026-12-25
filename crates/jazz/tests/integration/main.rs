@@ -107,6 +107,8 @@ mod flat_joins;
 mod follow_memo;
 #[path = "../follow_memo_policy.rs"]
 mod follow_memo_policy;
+#[path = "../foreground_image.rs"]
+mod foreground_image;
 #[path = "../fresh_store_mixed_lineages.rs"]
 mod fresh_store_mixed_lineages;
 #[path = "../frozen_reference_column.rs"]
