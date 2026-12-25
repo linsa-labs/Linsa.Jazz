@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to create (e.g. linsa-sqlite-1); the run's commit is released
+        description: Release tag to create (e.g. linsa-b3-3 or linsa-sqlite-2); the run's commit is released
         required: true
         type: string
 
@@ -143,7 +143,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$TAG" \
-            --notes "Jazz build from the \`linsa-b3\` line of this fork (commit ${GITHUB_SHA}).
+            --notes "Jazz build of the Linsa fork at commit ${GITHUB_SHA}.
 
           Install by URL, for example:
 
