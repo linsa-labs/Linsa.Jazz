@@ -1047,6 +1047,11 @@ impl NativeRelayClient {
         options_json: String,
     ) -> Result<ForegroundDbCommandResponse, RelayError> {
         self.usable()?;
+        if !self.shared.attached.load(Ordering::Acquire) {
+            return Ok(ForegroundDbCommandResponse::OperationError {
+                reason: "the encrypted foreground is still opening".to_owned(),
+            });
+        }
         let handle = self.shared.next_handle.fetch_add(1, Ordering::Relaxed) + 1;
         self.shared
             .events
@@ -1270,6 +1275,9 @@ pub(crate) struct SharedForeground {
     mutation_errors: AtomicBool,
     drive_error: Mutex<Option<String>>,
     closed: AtomicBool,
+    /// The owner attached this foreground's database and subscriptions;
+    /// false while an encrypted open is still building.
+    attached: AtomicBool,
     /// Handles of subscriptions, operations and transactions: the JS thread
     /// takes one for a subscription it opens without waiting for the owner.
     next_handle: AtomicU64,
@@ -2128,6 +2136,7 @@ impl RelayWorker {
         let link = binding.connect_upstream();
         // The foreground store and this relay run the same build.
         link.set_features(jazz::wire::current_wire_features());
+        shared.attached.store(true, Ordering::Release);
         self.clients.insert(
             id,
             Foreground {

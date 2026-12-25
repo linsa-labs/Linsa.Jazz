@@ -322,6 +322,15 @@ fn a_leased_foreground_opens_with_the_apps_async_private_store() {
         let execute = |command| leased_execute(&*lease, foreground, command).unwrap();
         let before = execute(Request::NativeSessionMetadata);
         assert_eq!(
+            execute(Request::Subscribe {
+                query: vec![0],
+                options_json: "{}".to_owned(),
+            }),
+            Response::OperationError {
+                reason: "the encrypted foreground is still opening".to_owned(),
+            },
+        );
+        assert_eq!(
             execute(Request::EncryptionOpen),
             Response::EncryptionOpen { ready: false }
         );
