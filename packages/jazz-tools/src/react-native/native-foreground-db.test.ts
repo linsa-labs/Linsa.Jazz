@@ -378,3 +378,33 @@ it("sends a branch-view partial-value update, and refuses it explicitly on an ol
     db.updateLargeValuesWithOptions("docs", rowId, Uint8Array.of(9), [], { head }),
   ).toThrow(/in branch views are not supported by this native build yet/);
 });
+
+// A subscribe answers at once and opens on the owner's next turn, so its
+// failure arrives as an event; it keeps the code a failed command carries.
+it("drains a subscription's open failure as a rejection that keeps its core code", () => {
+  const db = new NativeForegroundDb(
+    { execute: (command: Uint8Array) => command, tick: vi.fn(), close: () => true },
+    {
+      encodeNativeForegroundCommand: () => Uint8Array.of(3),
+      decodeNativeForegroundResponse: () => ({
+        type: "subscriptionEvents",
+        events: [
+          { type: "openFailed", reason: "no table", code: "schema_error", reasonName: "unknown" },
+          { type: "openFailed", reason: "bad bytes" },
+        ],
+      }),
+    } as never,
+  );
+  expect(db.drain(1)).toEqual([
+    {
+      type: "rejected",
+      reason: {
+        type: "ServerFailure",
+        code: "no table",
+        errorCode: "schema_error",
+        reasonName: "unknown",
+      },
+    },
+    { type: "rejected", reason: { type: "ServerFailure", code: "bad bytes" } },
+  ]);
+});
